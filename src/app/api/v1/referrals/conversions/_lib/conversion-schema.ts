@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const conversionSchema = z.object({
-  referralCode: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/).describe("Custom referral code from the share URL."),
+  referralCode: z.string().trim().regex(/^[A-Za-z0-9_-]{1,128}$/).describe("Referral code from the share URL."),
   subscribedAt: z.iso.datetime({ offset: true }).describe("Payment confirmation time."),
   paidAmount: z.number().positive().max(21_474_836.47)
     .refine((amount) => /^\d+(\.\d{1,2})?$/.test(amount.toString()), "Use at most two decimal places.")

@@ -11,13 +11,18 @@ export async function POST(request: Request) {
   const subscribedAt = new Date(result.data.subscribedAt);
   const referral = await database.creatorReferral.findUnique({
     where: { code: referralCode },
-    select: { id: true },
+    select: { id: true, userId: true },
   });
   if (!referral) return Response.json({ error: "Unknown referral" }, { status: 404 });
   try {
-    await database.subscription.create({
-      data: { creatorReferralId: referral.id, subscribedAt, paidAmountMinor, currency },
-    });
+    await database.$transaction([
+      database.subscription.create({
+        data: { creatorReferralId: referral.id, subscribedAt, paidAmountMinor, currency },
+      }),
+      database.creatorWalletTransaction.create({
+        data: { userId: referral.userId, kind: "CREDIT", amountPaise: paidAmountMinor },
+      }),
+    ]);
     return Response.json({ status: "recorded" }, { status: 201 });
   } catch (error) {
     if (!(error instanceof Prisma.PrismaClientKnownRequestError)) throw error;

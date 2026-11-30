@@ -42,10 +42,13 @@ export default async function WalletPage() {
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_100%_0%,color-mix(in_oklab,var(--color-primary)_14%,transparent),transparent_65%)]" />
             <h2 className="flex items-center gap-2 font-mono text-xs font-bold tracking-wide text-muted-foreground uppercase">
               <Wallet aria-hidden="true" className="size-4 text-green-700 dark:text-primary" />
-              Available balance
+              Available cash balance
             </h2>
             <p className="mt-4 wrap-break-word font-mono text-4xl font-bold tracking-tight tabular-nums">
               {currency.format(availableBalancePaise / 100)}
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Credited earnings available to withdraw. Pending withdrawals are already deducted.
             </p>
           </section>
           <CreatorPanel title="Request a withdrawal">
@@ -86,7 +89,7 @@ export default async function WalletPage() {
 
         <CreatorPanel title="Wallet ledger">
           {transactions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No wallet transactions yet.</p>
+            <p className="text-sm text-muted-foreground">No wallet transactions yet. Referral sales appear in Referrals, and commission credits appear here once posted.</p>
           ) : (
             <ul className="divide-y divide-border">
               {transactions.map((transaction) => (

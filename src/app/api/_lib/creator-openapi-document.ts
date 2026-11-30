@@ -26,7 +26,7 @@ export const creatorOpenApiDocument = {
         post: {
           operationId: "recordReferralConversion",
           summary: "Record a referred subscription sale",
-          description: "Call from the payment backend after a successful referred B2C payment. Each successful request records a new sale.",
+          description: "Call from the payment backend after a successful referred B2C payment. Each successful request records a new sale and credits the full paid amount to the creator wallet.",
           requestBody: {
             required: true,
             content: {
@@ -42,7 +42,7 @@ export const creatorOpenApiDocument = {
             },
           },
           responses: {
-            201: jsonResponse("Sale recorded.", { status: "recorded" }),
+            201: jsonResponse("Sale recorded and wallet credited.", { status: "recorded" }),
             400: jsonResponse("Invalid request body.", { error: "Invalid conversion" }),
             404: jsonResponse("Referral code was not found.", { error: "Unknown referral" }),
             500: { description: "Unexpected server error." },

@@ -7,6 +7,7 @@ import { CreatorPageHero, CreatorPanel } from "@/components/watermelon/creator-p
 import { database } from "@/lib/database";
 import { formatSubmissionDate } from "../../_lib/creator-data";
 import { AddInstagramAccountForm, AssignInstagramAccountForm } from "../instagram-account-forms";
+import { ProfileUploads } from "./profile-uploads";
 import { ReferralAssignmentForm } from "../referral-assignment-form";
 
 export const metadata: Metadata = { title: "Creator Profile Admin | IELTS GoGlobal" };
@@ -96,6 +97,7 @@ async function ProfileDetails({ searchParams }: ProfilePageProps) {
           </section>
         </div>
       </CreatorPanel>
+      {profile.userId && <ProfileUploads profileId={profile.id} userId={profile.userId} />}
       {profile.user ? (
         <>
           <CreatorPanel title="Instagram account" icon={<Camera />}>

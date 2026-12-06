@@ -13,11 +13,24 @@ model User {
   email     String
   name      String
   creatorProfile CreatorProfile?
+  videos CreatorVideo[]
   assignedInstagramAccount InstagramAccount?
   creatorWallet CreatorWallet?
   creatorReferral CreatorReferral?
   walletTransactions CreatorWalletTransaction[]
   withdrawalRequests CreatorWithdrawalRequest[]
+}
+
+model CreatorVideo {
+  id                    String   @id @default(cuid())
+  userId                String
+  user                  User     @relation(fields: [userId], references: [id])
+  objectKey             String   @unique
+  uploadedAt            DateTime @default(now())
+  isUploadedToInstagram Boolean  @default(false)
+
+  @@index([userId, uploadedAt])
+  @@map("creator_videos")
 }
 
 model CreatorProfile {

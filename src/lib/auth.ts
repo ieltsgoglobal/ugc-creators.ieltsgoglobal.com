@@ -1,5 +1,6 @@
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { database } from "./database";
 
 const COOKIE_NAME = "token";
@@ -24,6 +25,7 @@ export async function setAuthCookie(userId: string) {
 export async function getAuthenticatedUser() {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token) return null;
+  await connection();
   const secret = getJwtSecret();
   let claims: string | JwtPayload;
   try {

@@ -8,6 +8,9 @@ import { database } from "@/lib/database";
 import { formatSubmissionDate } from "../../_lib/creator-data";
 import { AddInstagramAccountForm, AssignInstagramAccountForm } from "../instagram-account-forms";
 import { ProfileUploads } from "./profile-uploads";
+import { unassignInstagramAccount } from "../instagram-account-actions";
+import { setCreatorArchived } from "./set-creator-archived";
+import { ConfirmProfileAction } from "./confirm-profile-action";
 import { ReferralAssignmentForm } from "../referral-assignment-form";
 
 export const metadata: Metadata = { title: "Creator Profile Admin | IELTS GoGlobal" };
@@ -39,7 +42,8 @@ async function ProfileDetails({ searchParams }: ProfilePageProps) {
     include: {
       user: {
         select: {
-          assignedInstagramAccount: { select: { username: true } },
+          assignedInstagramAccount: { select: { id: true, username: true } },
+          archivedAt: true,
           creatorReferral: { select: { code: true, url: true } },
         },
       },
@@ -63,6 +67,16 @@ async function ProfileDetails({ searchParams }: ProfilePageProps) {
         Back to admin
       </Link>
       <CreatorPageHero title={profile.fullName} />
+      {profile.user && (
+        <div className="flex flex-wrap items-start gap-3">
+          {profile.user.archivedAt && <span className="border border-border px-2 py-1 text-sm">Archived</span>}
+          <ConfirmProfileAction
+            action={setCreatorArchived.bind(null, profile.id, !profile.user.archivedAt)}
+            label={profile.user.archivedAt ? "Restore creator" : "Archive creator"}
+            confirmation={profile.user.archivedAt ? undefined : "Archive this creator and remove them from the active queue?"}
+          />
+        </div>
+      )}
       <CreatorPanel title="Application details" icon={<ClipboardList />}>
         <div className="space-y-5">
           <section>
@@ -102,7 +116,11 @@ async function ProfileDetails({ searchParams }: ProfilePageProps) {
         <>
           <CreatorPanel title="Instagram account" icon={<Camera />}>
             {assignedAccount ? (
-              <p className="text-sm">Assigned to this creator: <strong>@{assignedAccount.username}</strong></p>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <p className="text-sm">Assigned to this creator: <strong>@{assignedAccount.username}</strong></p>
+                <ConfirmProfileAction action={unassignInstagramAccount.bind(null, profile.id, assignedAccount.id)}
+                  label="Unassign account" confirmation={`Unassign @${assignedAccount.username} from this creator?`} />
+              </div>
             ) : (
               <AssignInstagramAccountForm creatorId={profile.id}
                 accounts={availableAccounts.map(({ id, username }) => ({ id, label: `@${username}` }))} />

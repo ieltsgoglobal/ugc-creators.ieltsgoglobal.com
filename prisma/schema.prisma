@@ -12,6 +12,7 @@ model User {
   googleSub String @unique
   email     String
   name      String
+  archivedAt DateTime?
   creatorProfile CreatorProfile?
   videos CreatorVideo[]
   assignedInstagramAccount InstagramAccount?

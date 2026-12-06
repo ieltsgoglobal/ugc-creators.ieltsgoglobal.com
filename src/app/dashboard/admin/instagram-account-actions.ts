@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
+import { getAuthenticatedUser } from "@/lib/auth";
 import { database } from "@/lib/database";
 
 type AccountActionResult = { message: string; error?: true };
@@ -72,4 +73,22 @@ export async function assignInstagramAccount(
   revalidatePath("/dashboard/admin");
   revalidatePath("/dashboard/admin/profile");
   return { message: "Instagram account assigned." };
+}
+
+export async function unassignInstagramAccount(profileId: string, accountId: string): Promise<string | null> {
+  if (!(await getAuthenticatedUser())) return "Sign in to unassign an account.";
+  if (typeof profileId !== "string" || !profileId || typeof accountId !== "string" || !accountId) {
+    return "Invalid Instagram assignment.";
+  }
+
+  const result = await database.instagramAccount.updateMany({
+    where: {
+      id: accountId,
+      assignedToUser: { is: { creatorProfile: { is: { id: profileId, approvedAt: { not: null } } } } },
+    },
+    data: { assignedToUserId: null },
+  });
+
+  revalidatePath("/dashboard/admin/profile");
+  return result.count ? null : "This Instagram assignment has already changed.";
 }

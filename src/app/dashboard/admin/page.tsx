@@ -37,20 +37,23 @@ async function ApplicationQueue() {
       followers: true,
       submittedAt: true,
       approvedAt: true,
+      user: { select: { archivedAt: true } },
     },
   });
-  const approvedCount = applications.filter(({ approvedAt }) => approvedAt !== null).length;
+  const activeApplications = applications.filter(({ user }) => !user?.archivedAt);
+  const archivedApplications = applications.filter(({ user }) => user?.archivedAt);
+  const approvedCount = activeApplications.filter(({ approvedAt }) => approvedAt !== null).length;
 
   return (
     <CreatorPanel title="Application queue" icon={<ClipboardList />}>
       <p className="mb-4 font-mono text-xs text-muted-foreground">
-        {applications.length - approvedCount} awaiting approval · {approvedCount} approved
+        {activeApplications.length - approvedCount} awaiting approval · {approvedCount} approved
       </p>
-      {applications.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No applications yet.</p>
+      {activeApplications.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No active applications.</p>
       ) : (
         <ul className="divide-y divide-border border-y border-border">
-          {applications.map((application) => (
+          {activeApplications.map((application) => (
             <li key={application.id} className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="wrap-break-word font-semibold">@{application.instagramUsername.replace(/^@+/, "")}</p>
@@ -83,6 +86,22 @@ async function ApplicationQueue() {
             </li>
           ))}
         </ul>
+      )}
+      {archivedApplications.length > 0 && (
+        <section className="mt-6">
+          <h3 className="mb-2 font-semibold">Archived</h3>
+          <ul className="divide-y divide-border border-y border-border">
+            {archivedApplications.map((application) => (
+              <li key={application.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <span className="wrap-break-word font-medium">@{application.instagramUsername.replace(/^@+/, "")}</span>
+                <Link href={{ pathname: "/dashboard/admin/profile", query: { id: application.id } }}
+                  className="text-sm font-semibold underline underline-offset-4">
+                  Go to profile
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </CreatorPanel>
   );

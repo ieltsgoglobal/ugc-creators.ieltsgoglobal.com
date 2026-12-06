@@ -15,7 +15,6 @@ export async function createInstagramAccount(
   formData: FormData,
 ): Promise<AccountActionResult> {
   const usernameInput = formData.get("username");
-  const password = formData.get("password");
   const username = typeof usernameInput === "string"
     ? usernameInput.trim().replace(/^@/, "").toLowerCase()
     : "";
@@ -23,12 +22,9 @@ export async function createInstagramAccount(
   if (!/^[a-z0-9_.]{1,30}$/.test(username)) {
     return { error: true, message: "Enter a valid Instagram username." };
   }
-  if (typeof password !== "string" || !password.trim() || password.length > 256) {
-    return { error: true, message: "Enter an Instagram password up to 256 characters." };
-  }
 
   try {
-    await database.instagramAccount.create({ data: { username, password }, select: { id: true } });
+    await database.instagramAccount.create({ data: { username }, select: { id: true } });
   } catch (error) {
     if (!isUniqueConstraintError(error)) throw error;
     return { error: true, message: "That Instagram account already exists." };

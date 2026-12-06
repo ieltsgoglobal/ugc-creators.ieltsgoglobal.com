@@ -52,7 +52,6 @@ model CreatorProfile {
 model InstagramAccount {
   id                 String  @id @default(cuid())
   username           String  @unique
-  password           String
   assignedToUserId   String? @unique
   assignedToUser     User?   @relation(fields: [assignedToUserId], references: [id], onDelete: SetNull)
 }

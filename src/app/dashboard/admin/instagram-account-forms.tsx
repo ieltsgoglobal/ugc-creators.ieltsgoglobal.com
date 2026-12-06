@@ -19,14 +19,10 @@ export function AddInstagramAccountForm() {
 
   return (
     <form action={submit} className="space-y-3">
-      <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+      <div className="grid items-end gap-3 sm:grid-cols-[1fr_auto]">
         <label className="grid gap-1.5 text-sm font-medium">
           Instagram username
           <input name="username" className={fieldClass} required maxLength={31} autoCapitalize="none" autoComplete="off" spellCheck={false} placeholder="@username" />
-        </label>
-        <label className="grid gap-1.5 text-sm font-medium">
-          Password
-          <input name="password" type="password" className={fieldClass} required maxLength={256} autoComplete="new-password" />
         </label>
         <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Adding…" : "Add account"}</button>
       </div>

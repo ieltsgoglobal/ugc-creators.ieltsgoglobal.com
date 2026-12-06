@@ -7,6 +7,7 @@ import { CreatorPageHero, CreatorPanel } from "@/components/watermelon/creator-p
 import { database } from "@/lib/database";
 import { formatSubmissionDate } from "../_lib/creator-data";
 import { approveApplication } from "./approve-application";
+import { InstagramInventory } from "./instagram-inventory";
 import { WithdrawalQueue } from "./withdrawal-queue";
 
 export const metadata: Metadata = { title: "Application Admin | IELTS GoGlobal" };
@@ -17,6 +18,9 @@ export default function AdminPage() {
       <CreatorPageHero title="Creator admin" />
       <Suspense fallback={<p role="status">Loading applications…</p>}>
         <ApplicationQueue />
+      </Suspense>
+      <Suspense fallback={<p role="status">Loading Instagram accounts…</p>}>
+        <InstagramInventory />
       </Suspense>
       <Suspense fallback={<p role="status">Loading withdrawals…</p>}>
         <WithdrawalQueue />

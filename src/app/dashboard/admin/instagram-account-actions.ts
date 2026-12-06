@@ -15,6 +15,8 @@ export async function createInstagramAccount(
   _previous: AccountActionResult | null,
   formData: FormData,
 ): Promise<AccountActionResult> {
+  if (!(await getAuthenticatedUser())) return { error: true, message: "Sign in to add an account." };
+
   const usernameInput = formData.get("username");
   const username = typeof usernameInput === "string"
     ? usernameInput.trim().replace(/^@/, "").toLowerCase()
@@ -89,6 +91,22 @@ export async function unassignInstagramAccount(profileId: string, accountId: str
     data: { assignedToUserId: null },
   });
 
+  revalidatePath("/dashboard/admin");
   revalidatePath("/dashboard/admin/profile");
   return result.count ? null : "This Instagram assignment has already changed.";
+}
+
+export async function deleteInstagramAccount(accountId: string, assignedToUserId: string | null): Promise<string | null> {
+  if (!(await getAuthenticatedUser())) return "Sign in to delete an account.";
+  if (typeof accountId !== "string" || !accountId ||
+      (assignedToUserId !== null && typeof assignedToUserId !== "string")) {
+    return "Invalid Instagram account.";
+  }
+
+  const result = await database.instagramAccount.deleteMany({
+    where: { id: accountId, assignedToUserId },
+  });
+  revalidatePath("/dashboard/admin");
+  revalidatePath("/dashboard/admin/profile");
+  return result.count ? null : "This account or its assignment has changed. Check the list and try again.";
 }

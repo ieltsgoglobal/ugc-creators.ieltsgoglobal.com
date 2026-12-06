@@ -5,6 +5,7 @@ import { CreatorPageHero, CreatorPanel } from "@/components/watermelon/creator-p
 import { database } from "@/lib/database";
 import { getCreatorAccount } from "../_lib/creator-data";
 import { downloadUpload } from "./upload-actions";
+import { ReelHookExamples } from "./reel-hook-examples";
 import { UploadForm } from "./upload-form";
 import { uploadFilename } from "./upload-storage";
 
@@ -29,6 +30,7 @@ async function UploadsContent() {
       <CreatorPanel title="Upload a file" icon={<Upload />}>
         <UploadForm />
       </CreatorPanel>
+      <ReelHookExamples />
       <CreatorPanel title="Uploaded" icon={<List />}>
         {uploads.length ? (
           <ul className="divide-y divide-border">

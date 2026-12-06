@@ -35,6 +35,7 @@ export async function createInstagramAccount(
   }
 
   revalidatePath("/dashboard/admin");
+  revalidatePath("/dashboard/admin/profile");
   return { message: `@${username} was added and is available to assign.` };
 }
 
@@ -73,5 +74,6 @@ export async function assignInstagramAccount(
   }
 
   revalidatePath("/dashboard/admin");
+  revalidatePath("/dashboard/admin/profile");
   return { message: "Instagram account assigned." };
 }

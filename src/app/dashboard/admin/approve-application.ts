@@ -13,6 +13,7 @@ export async function approveApplication(formData: FormData) {
   });
 
   revalidatePath("/dashboard/admin");
+  revalidatePath("/dashboard/admin/profile");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/application");
 }

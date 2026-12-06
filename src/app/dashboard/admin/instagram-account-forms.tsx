@@ -37,17 +37,17 @@ export function AddInstagramAccountForm() {
 
 type AssignmentOption = { id: string; label: string };
 
-export function AssignInstagramAccountForm({ accounts, creators }: {
+export function AssignInstagramAccountForm({ accounts, creatorId }: {
   accounts: AssignmentOption[];
-  creators: AssignmentOption[];
+  creatorId: string;
 }) {
   const [result, submit, pending] = useActionState(assignInstagramAccount, null);
-  const canAssign = accounts.length > 0 && creators.length > 0;
+  const canAssign = accounts.length > 0;
 
   return (
     <form action={submit} className="space-y-3">
       {canAssign ? (
-        <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+        <div className="grid items-end gap-3 sm:grid-cols-[1fr_auto]">
           <label className="grid gap-1.5 text-sm font-medium">
             Available account
             <select name="accountId" className={fieldClass} defaultValue="" required>
@@ -55,18 +55,12 @@ export function AssignInstagramAccountForm({ accounts, creators }: {
               {accounts.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </select>
           </label>
-          <label className="grid gap-1.5 text-sm font-medium">
-            Approved creator
-            <select name="creatorId" className={fieldClass} defaultValue="" required>
-              <option value="" disabled>Select a creator</option>
-              {creators.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-            </select>
-          </label>
+          <input type="hidden" name="creatorId" value={creatorId} />
           <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Assigning…" : "Assign account"}</button>
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">
-          {accounts.length === 0 ? "Add an available Instagram account to assign it." : "No approved creators with a linked user account are waiting for an assignment."}
+          Add an Instagram account to make it available for assignment.
         </p>
       )}
       <ActionFeedback result={result} />

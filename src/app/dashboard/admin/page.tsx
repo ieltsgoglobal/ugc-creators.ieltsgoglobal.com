@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ClipboardList } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -6,8 +7,6 @@ import { CreatorPageHero, CreatorPanel } from "@/components/watermelon/creator-p
 import { database } from "@/lib/database";
 import { formatSubmissionDate } from "../_lib/creator-data";
 import { approveApplication } from "./approve-application";
-import { InstagramAccounts } from "./instagram-accounts";
-import { ReferralAssignments } from "./referral-assignments";
 import { WithdrawalQueue } from "./withdrawal-queue";
 
 export const metadata: Metadata = { title: "Application Admin | IELTS GoGlobal" };
@@ -16,17 +15,11 @@ export default function AdminPage() {
   return (
     <div className="space-y-5">
       <CreatorPageHero title="Creator admin" />
-      <Suspense fallback={<p role="status">Loading withdrawals…</p>}>
-        <WithdrawalQueue />
-      </Suspense>
       <Suspense fallback={<p role="status">Loading applications…</p>}>
         <ApplicationQueue />
       </Suspense>
-      <Suspense fallback={<p role="status">Loading Instagram accounts…</p>}>
-        <InstagramAccounts />
-      </Suspense>
-      <Suspense fallback={<p role="status">Loading referral links…</p>}>
-        <ReferralAssignments />
+      <Suspense fallback={<p role="status">Loading withdrawals…</p>}>
+        <WithdrawalQueue />
       </Suspense>
     </div>
   );
@@ -35,7 +28,7 @@ export default function AdminPage() {
 async function ApplicationQueue() {
   await connection();
   const applications = await database.creatorProfile.findMany({
-    orderBy: [{ approvedAt: "asc" }, { submittedAt: "desc" }],
+    orderBy: [{ approvedAt: { sort: "asc", nulls: "first" } }, { submittedAt: "desc" }],
     select: {
       id: true,
       instagramUsername: true,
@@ -71,9 +64,10 @@ async function ApplicationQueue() {
                 </p>
               </div>
               {application.approvedAt ? (
-                <span className="text-sm font-medium text-green-700 dark:text-primary">
-                  Approved {formatSubmissionDate(application.approvedAt)}
-                </span>
+                <Link href={{ pathname: "/dashboard/admin/profile", query: { id: application.id } }}
+                  className="text-sm font-semibold underline underline-offset-4">
+                  Go to profile
+                </Link>
               ) : (
                 <form action={approveApplication}>
                   <input type="hidden" name="applicationId" value={application.id} />

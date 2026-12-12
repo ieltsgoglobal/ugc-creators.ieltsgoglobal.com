@@ -2,10 +2,10 @@ import { expect } from "@playwright/test";
 import { test } from "../fixtures/creator";
 
 test("a signed-in creator sees their balance after a withdrawal hold", async ({ page, signInAsCreator }) => {
-  await signInAsCreator([
+  await signInAsCreator({ walletEntries: [
     { kind: "CREDIT", amountPaise: 100_000 },
     { kind: "WITHDRAWAL_HOLD", amountPaise: -20_000 },
-  ]);
+  ] });
 
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));

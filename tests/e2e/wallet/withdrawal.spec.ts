@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { test } from "../fixtures/creator";
+import { availableBalance } from "./available-balance";
 
 test("requesting a withdrawal holds the funds once when the same request is replayed", async ({ context, database, page, signInAsCreator }) => {
   const creator = await signInAsCreator({
@@ -17,10 +18,10 @@ test("requesting a withdrawal holds the funds once when the same request is repl
   }, requestId);
 
   await page.getByRole("button", { name: "Request withdrawal" }).click();
-  await expect(page.getByText("₹600.00", { exact: true })).toBeVisible();
+  await expect(availableBalance(page, "₹600.00")).toBeVisible();
   await replay.getByRole("button", { name: "Request withdrawal" }).click();
   await expect(replay.getByText("Withdrawal requested.", { exact: false })).toBeVisible();
-  await expect(replay.getByText("₹600.00", { exact: true })).toBeVisible();
+  await expect(availableBalance(replay, "₹600.00")).toBeVisible();
 
   const requests = await database.creatorWithdrawalRequest.findMany({
     where: { userId: creator.id },

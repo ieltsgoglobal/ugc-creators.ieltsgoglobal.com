@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
 import type { PrismaClient } from "../../../src/generated/prisma/client";
 import { test } from "../fixtures/creator";
+import { availableBalance } from "../wallet/available-balance";
 
 async function seedPendingWithdrawal(database: PrismaClient, userId: string) {
   return database.creatorWithdrawalRequest.create({
@@ -41,7 +42,7 @@ test("rejecting a pending withdrawal returns the held amount once", async ({ con
   await expect(withdrawalRow(replay, creator.name).getByText("Rejected · Funds returned")).toBeVisible();
 
   await page.goto("/dashboard/wallet");
-  await expect(page.getByText("₹800.00", { exact: true })).toBeVisible();
+  await expect(availableBalance(page, "₹800.00")).toBeVisible();
   const releases = await database.creatorWalletTransaction.findMany({
     where: { withdrawalRequestId: withdrawal.id, kind: "WITHDRAWAL_RELEASE" },
     select: { amountPaise: true },
@@ -60,7 +61,7 @@ test("marking a withdrawal paid keeps the held amount out of the balance", async
   await expect(row.getByText("Paid", { exact: true })).toBeVisible();
 
   await page.goto("/dashboard/wallet");
-  await expect(page.getByText("₹600.00", { exact: true })).toBeVisible();
+  await expect(availableBalance(page, "₹600.00")).toBeVisible();
   expect(await database.creatorWalletTransaction.count({
     where: { withdrawalRequestId: withdrawal.id, kind: "WITHDRAWAL_RELEASE" },
   })).toBe(0);

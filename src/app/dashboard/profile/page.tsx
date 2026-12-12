@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AtSign, Globe2, ContactRound, Radio, Target } from "lucide-react";
 import { CreatorAvatar } from "@/components/watermelon/creator-shell";
@@ -6,7 +7,7 @@ import { getCreatorAccount, getCreatorProfile } from "../_lib/creator-data";
 
 export const metadata: Metadata = { title: "Creator Profile | IELTS GoGlobal" };
 
-export default async function ProfilePage() {
+async function ProfileContent() {
   const [account, profile] = await Promise.all([getCreatorAccount(), getCreatorProfile()]);
   const name = profile?.fullName || account.name;
   const handle = profile?.instagramUsername ? `@${profile.instagramUsername.replace(/^@+/, "")}` : null;
@@ -55,5 +56,13 @@ export default async function ProfilePage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading profile…</p>}>
+      <ProfileContent />
+    </Suspense>
   );
 }

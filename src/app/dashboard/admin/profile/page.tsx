@@ -12,6 +12,7 @@ import { unassignInstagramAccount } from "../instagram-account-actions";
 import { setCreatorArchived } from "./set-creator-archived";
 import { ConfirmProfileAction } from "./confirm-profile-action";
 import { ReferralAssignmentForm } from "../referral-assignment-form";
+import { ProfilePerformance } from "./_components/profile-performance";
 
 export const metadata: Metadata = { title: "Creator Profile Admin | IELTS GoGlobal" };
 
@@ -77,6 +78,9 @@ async function ProfileDetails({ searchParams }: ProfilePageProps) {
           />
         </div>
       )}
+      <Suspense fallback={<p role="status">Loading wallet and subscriptions…</p>}>
+        <ProfilePerformance userId={profile.userId} />
+      </Suspense>
       <CreatorPanel title="Application details" icon={<ClipboardList />}>
         <div className="space-y-5">
           <section>

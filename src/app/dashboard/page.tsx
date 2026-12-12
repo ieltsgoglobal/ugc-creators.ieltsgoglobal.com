@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Activity, ArrowUpRight, ShoppingBag, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Creator Dashboard | IELTS GoGlobal" 
 const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 const overviewLink = "mt-4 inline-flex items-center gap-2 border-t border-foreground/10 pt-3 font-mono text-xs font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-export default async function DashboardPage() {
+async function DashboardContent() {
   const [account, profile] = await Promise.all([getCreatorAccount(), getCreatorProfile()]);
   const where = { userId: account.id };
   const [referral, balance, pendingWithdrawals] = await database.$transaction([
@@ -68,5 +69,13 @@ export default async function DashboardPage() {
         </CreatorPanel>
       )}
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading dashboard…</p>}>
+      <DashboardContent />
+    </Suspense>
   );
 }

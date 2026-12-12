@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ChevronDown, CircleHelp } from "lucide-react";
 import { CreatorPageHero, CreatorPanel } from "@/components/watermelon/creator-panels";
@@ -15,7 +16,7 @@ const questions = [
   { question: "What happens to a pending or rejected withdrawal?", answer: "A pending request reserves the amount while Admin reviews it. If the request is paid, it appears as Paid in Wallet. If it’s rejected, the reserved funds return to your available balance." },
 ];
 
-export default async function CreatorFaqPage() {
+async function CreatorFaqContent() {
   await getCreatorAccount();
 
   return (
@@ -35,5 +36,13 @@ export default async function CreatorFaqPage() {
         </div>
       </CreatorPanel>
     </div>
+  );
+}
+
+export default function CreatorFaqPage() {
+  return (
+    <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading FAQs…</p>}>
+      <CreatorFaqContent />
+    </Suspense>
   );
 }

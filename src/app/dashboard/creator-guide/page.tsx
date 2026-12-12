@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, ListChecks, Play, Wallet } from "lucide-react";
@@ -21,7 +22,7 @@ const inspirationProfiles = [
 
 const textLink = "inline-flex items-center gap-1.5 font-mono text-xs font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-export default async function CreatorGuidePage() {
+async function CreatorGuideContent() {
   await getCreatorAccount();
 
   return (
@@ -61,5 +62,13 @@ export default async function CreatorGuidePage() {
         </CreatorPanel>
       </div>
     </div>
+  );
+}
+
+export default function CreatorGuidePage() {
+  return (
+    <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading creator guide…</p>}>
+      <CreatorGuideContent />
+    </Suspense>
   );
 }

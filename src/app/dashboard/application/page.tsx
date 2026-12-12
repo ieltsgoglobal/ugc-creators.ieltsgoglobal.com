@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ClipboardList, Megaphone } from "lucide-react";
 import type { Metadata } from "next";
 import { ApplicationStatus, CreatorFields, CreatorPanel, CreatorPageHero } from "@/components/watermelon/creator-panels";
@@ -10,7 +11,7 @@ function formatAnswer(value: boolean | null) {
   return value ? "Yes" : "No";
 }
 
-export default async function ApplicationPage() {
+async function ApplicationContent() {
   const profile = await getCreatorProfile();
 
   return (
@@ -41,5 +42,13 @@ export default async function ApplicationPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ApplicationPage() {
+  return (
+    <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading application…</p>}>
+      <ApplicationContent />
+    </Suspense>
   );
 }

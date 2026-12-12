@@ -7,7 +7,8 @@
     "prebuild": "prisma generate",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:login": "npm run build && playwright test tests/e2e/auth/login.spec.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1185.0",
@@ -40,6 +41,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "4.3.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/jsonwebtoken": "^9.0.10",

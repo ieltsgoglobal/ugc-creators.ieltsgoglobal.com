@@ -102,3 +102,9 @@ AI Development Guidelines
 * Prefer functions over classes for simple logic.
 * Split files by responsibility, not by function count.
 * Keep code modular and reusable.
+
+# Browser Test Guidelines
+
+* Put Playwright specs under `tests/e2e/<feature>/` and name them `*.spec.ts`.
+* Reuse `fixtures/creator.ts` for signed-in tests and use fake data.
+* Run `npm run test:login` locally. GitHub Actions runs the full suite with temporary PostgreSQL.

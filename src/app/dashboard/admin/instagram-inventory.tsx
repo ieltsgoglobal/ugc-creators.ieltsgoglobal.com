@@ -1,15 +1,12 @@
 import { Camera } from "lucide-react";
 import Link from "next/link";
 import { CreatorPanel } from "@/components/watermelon/creator-panels";
-import { getAuthenticatedUser } from "@/lib/auth";
 import { database } from "@/lib/database";
 import { deleteInstagramAccount } from "./instagram-account-actions";
 import { AddInstagramAccountForm } from "./instagram-account-forms";
 import { ConfirmProfileAction } from "./profile/confirm-profile-action";
 
 export async function InstagramInventory() {
-  if (!(await getAuthenticatedUser())) return null;
-
   const accounts = await database.instagramAccount.findMany({
     orderBy: { username: "asc" },
     select: {

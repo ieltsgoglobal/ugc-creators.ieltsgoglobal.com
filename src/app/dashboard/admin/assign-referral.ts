@@ -2,11 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
+import { requireAdmin } from "@/lib/admin-auth";
 import { database } from "@/lib/database";
 
 type AssignmentResult = { message: string; error?: true };
 
 export async function assignReferral(_previous: AssignmentResult | null, formData: FormData): Promise<AssignmentResult> {
+  await requireAdmin();
   const profileId = formData.get("profileId");
   const code = formData.get("code")?.toString().trim();
   if (!code || !/^[A-Za-z0-9_-]{1,128}$/.test(code)) {

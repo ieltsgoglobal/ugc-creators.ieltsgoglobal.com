@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/admin-auth";
 import { database } from "@/lib/database";
 
 type WithdrawalResolution = { message: string; error?: true };
@@ -9,6 +10,7 @@ export async function resolveWithdrawal(
   _previous: WithdrawalResolution | null,
   formData: FormData,
 ): Promise<WithdrawalResolution> {
+  await requireAdmin();
   const id = formData.get("withdrawalId");
   const status = formData.get("status");
   if (typeof id !== "string" || !id || (status !== "PAID" && status !== "REJECTED")) {

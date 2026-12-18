@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CreatorPageHero, CreatorPanel } from "@/components/watermelon/creator-panels";
+import { requireAdmin } from "@/lib/admin-auth";
 import { database } from "@/lib/database";
 import { formatSubmissionDate } from "../_lib/creator-data";
 import { approveApplication } from "./approve-application";
@@ -13,6 +14,15 @@ import { WithdrawalQueue } from "./withdrawal-queue";
 export const metadata: Metadata = { title: "Application Admin | IELTS GoGlobal" };
 
 export default function AdminPage() {
+  return (
+    <Suspense fallback={<p role="status">Loading admin…</p>}>
+      <AdminContent />
+    </Suspense>
+  );
+}
+
+async function AdminContent() {
+  await requireAdmin();
   return (
     <div className="space-y-5">
       <CreatorPageHero title="Creator admin" />

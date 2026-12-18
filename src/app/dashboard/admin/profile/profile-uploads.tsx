@@ -2,7 +2,7 @@ import { List } from "lucide-react";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { CreatorPanel } from "@/components/watermelon/creator-panels";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { database } from "@/lib/database";
 import { formatSubmissionDate } from "../../_lib/creator-data";
 import { signUploadDownload, uploadFilename } from "../../uploads/upload-storage";
@@ -11,7 +11,8 @@ import { InstagramUploadCheckbox } from "./instagram-upload-checkbox";
 async function updateInstagramUploadStatus(profileId: string, uploadId: string, isUploadedToInstagram: boolean) {
   "use server";
 
-  if (!(await getAuthenticatedUser()) || typeof isUploadedToInstagram !== "boolean") return false;
+  await requireAdmin();
+  if (typeof isUploadedToInstagram !== "boolean") return false;
 
   const updated = await database.creatorVideo.updateMany({
     where: {
@@ -29,7 +30,7 @@ async function updateInstagramUploadStatus(profileId: string, uploadId: string, 
 async function downloadProfileUpload(profileId: string, uploadId: string) {
   "use server";
 
-  if (!(await getAuthenticatedUser())) notFound();
+  await requireAdmin();
 
   const upload = await database.creatorVideo.findUnique({
     where: {
@@ -44,8 +45,6 @@ async function downloadProfileUpload(profileId: string, uploadId: string) {
 }
 
 export async function ProfileUploads({ profileId, userId }: { profileId: string; userId: string }) {
-  if (!(await getAuthenticatedUser())) return null;
-
   const uploads = await database.creatorVideo.findMany({
     where: { userId },
     orderBy: [{ uploadedAt: "desc" }, { id: "desc" }],

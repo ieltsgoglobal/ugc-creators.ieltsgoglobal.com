@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { database } from "@/lib/database";
 
 type AccountActionResult = { message: string; error?: true };
@@ -15,7 +15,7 @@ export async function createInstagramAccount(
   _previous: AccountActionResult | null,
   formData: FormData,
 ): Promise<AccountActionResult> {
-  if (!(await getAuthenticatedUser())) return { error: true, message: "Sign in to add an account." };
+  await requireAdmin();
 
   const usernameInput = formData.get("username");
   const username = typeof usernameInput === "string"
@@ -42,6 +42,7 @@ export async function assignInstagramAccount(
   _previous: AccountActionResult | null,
   formData: FormData,
 ): Promise<AccountActionResult> {
+  await requireAdmin();
   const accountId = formData.get("accountId");
   const creatorId = formData.get("creatorId");
 
@@ -78,7 +79,7 @@ export async function assignInstagramAccount(
 }
 
 export async function unassignInstagramAccount(profileId: string, accountId: string): Promise<string | null> {
-  if (!(await getAuthenticatedUser())) return "Sign in to unassign an account.";
+  await requireAdmin();
   if (typeof profileId !== "string" || !profileId || typeof accountId !== "string" || !accountId) {
     return "Invalid Instagram assignment.";
   }
@@ -97,7 +98,7 @@ export async function unassignInstagramAccount(profileId: string, accountId: str
 }
 
 export async function deleteInstagramAccount(accountId: string, assignedToUserId: string | null): Promise<string | null> {
-  if (!(await getAuthenticatedUser())) return "Sign in to delete an account.";
+  await requireAdmin();
   if (typeof accountId !== "string" || !accountId ||
       (assignedToUserId !== null && typeof assignedToUserId !== "string")) {
     return "Invalid Instagram account.";

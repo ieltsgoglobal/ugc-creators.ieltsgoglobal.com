@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { database } from "@/lib/database";
 
 export async function setCreatorArchived(profileId: string, shouldArchive: boolean): Promise<string | null> {
-  if (!(await getAuthenticatedUser())) return "Sign in to update this creator.";
+  await requireAdmin();
 
   if (typeof profileId !== "string" || !profileId || typeof shouldArchive !== "boolean") return "Invalid archive request.";
 

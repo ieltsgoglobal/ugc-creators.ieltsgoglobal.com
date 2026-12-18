@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CreatorPageHero, CreatorPanel } from "@/components/watermelon/creator-panels";
+import { requireAdmin } from "@/lib/admin-auth";
 import { database } from "@/lib/database";
 import { formatSubmissionDate } from "../../_lib/creator-data";
 import { AddInstagramAccountForm, AssignInstagramAccountForm } from "../instagram-account-forms";
@@ -35,6 +36,7 @@ function ProfileFields({ fields }: { fields: [string, DetailValue][] }) {
 }
 
 async function ProfileDetails({ searchParams }: ProfilePageProps) {
+  await requireAdmin();
   const { id } = await searchParams;
   if (typeof id !== "string" || !id) notFound();
 
